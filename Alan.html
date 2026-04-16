@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title id="main-title">二十世紀東亞文學敘事結構研究 - CHIN9901</title>
+    <style>
+        :root { --paper: #fdf6e3; --ink: #2c2c2c; --accent: #5c3d2e; --hacker: #00ff41; }
+        body, html { margin: 0; padding: 0; height: 100%; width: 100%; background: var(--paper); font-family: -apple-system, sans-serif; overflow: hidden; }
+        
+        /* 1. 三萬字學術掩護層 */
+        #novel-page { height: 100vh; overflow-y: auto; padding: 50px 35px; box-sizing: border-box; -webkit-overflow-scrolling: touch; }
+        .academic-h { border-bottom: 2px solid var(--accent); margin-bottom: 30px; padding-bottom: 10px; }
+        .text-body { font-size: 16px; line-height: 2.2; color: var(--ink); text-align: justify; white-space: pre-wrap; }
+
+        /* 2. 計算機鎖 */
+        #calc-lock { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 200000; padding: 50px 20px; box-sizing: border-box; }
+        #calc-display { background: #333; color: #fff; font-size: 45px; text-align: right; padding: 25px; border-radius: 12px; margin-bottom: 20px; font-family: monospace; }
+        .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .calc-btn { background: #444; color: #fff; border: none; padding: 22px; border-radius: 50%; font-size: 22px; }
+
+        /* 3. iPad 主畫面擬態基地 */
+        #secret-base { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 99999; }
+        .base-real { background: #1a1a1a radial-gradient(circle, #2c2c2c 0%, #000 100%) !important; }
+        .base-fake { background: #f0f0f2 !important; }
+        #app-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px; padding: 60px 20px; max-width: 800px; margin: 0 auto; justify-items: center; }
+        .app-wrapper { display: flex; flex-direction: column; align-items: center; width: 80px; cursor: pointer; }
+        .app-icon { width: 70px; height: 70px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; box-shadow: 0 4px 10px rgba(0,0,0,0.4); background: #fff; }
+        .app-label { margin-top: 8px; color: #fff; font-size: 11px; text-align: center; text-shadow: 0 1px 2px #000; }
+
+        /* 4. 頂部擬態導航欄 (仿截圖樣式) */
+        #browser-ui { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #fff; z-index: 100000; }
+        #top-bar { 
+            height: 40px; background: #e0e0e0; display: flex; align-items: center; 
+            padding: 0 10px; font-size: 12px; border-bottom: 1px solid #ccc; justify-content: space-between;
+        }
+        .tab-item { display: flex; align-items: center; background: #fff; height: 30px; padding: 0 15px; border-radius: 5px 5px 0 0; margin-right: 5px; min-width: 80px; }
+        #exit-pill { 
+            position: fixed; top: 55px; right: 20px; 
+            background: rgba(0,0,0,0.6); color: #fff; 
+            padding: 8px 18px; border-radius: 20px; 
+            font-size: 13px; z-index: 100001; cursor: pointer;
+        }
+        #viewport { width: 100%; height: calc(100% - 40px); border: none; }
+
+        /* 5. 底部 Dock */
+        #dock { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); width: 90%; max-width: 600px; height: 85px; background: rgba(255,255,255,0.25); backdrop-filter: blur(25px); border-radius: 30px; display: flex; align-items: center; justify-content: space-around; border: 1px solid rgba(255,255,255,0.1); }
+    </style>
+</head>
+<body ondblclick="panic()">
+
+    <!-- 學術層 -->
+    <div id="novel-page">
+        <div class="academic-h">
+            <h1 onclick="showCalc()">《<span style="cursor:pointer; border-bottom:1px dashed var(--accent);">天龍</span>八部》文本構造研究</h1>
+        </div>
+        <div class="text-body" id="long-article">
+            【摘要】本研究探討金庸敘事結構...
+        </div>
+    </div>
+
+    <!-- 計算機鎖 -->
+    <div id="calc-lock">
+        <div id="calc-display">0</div>
+        <div class="calc-grid">
+            <button class="calc-btn" onclick="calcIn('7')">7</button><button class="calc-btn" onclick="calcIn('8')">8</button><button class="calc-btn" onclick="calcIn('9')">9</button><button class="calc-btn" style="background:#f39c12">÷</button>
+            <button class="calc-btn" onclick="calcIn('4')">4</button><button class="calc-btn" onclick="calcIn('5')">5</button><button class="calc-btn" onclick="calcIn('6')">6</button><button class="calc-btn" style="background:#f39c12">×</button>
+            <button class="calc-btn" onclick="calcIn('1')">1</button><button class="calc-btn" onclick="calcIn('2')">2</button><button class="calc-btn" onclick="calcIn('3')">3</button><button class="calc-btn" style="background:#f39c12">-</button>
+            <button class="calc-btn" onclick="calcCl()">C</button><button class="calc-btn" onclick="calcIn('0')">0</button><button class="calc-btn" onclick="verify()" style="background:#f39c12">=</button><button class="calc-btn" style="background:#f39c12">+</button>
+        </div>
+    </div>
+
+    <!-- 基地 -->
+    <div id="secret-base">
+        <div id="app-grid">
+            <div class="app-wrapper ent" onclick="go('中羽在綫', 'https://badmintoncn.com')"><div class="app-icon">🏸</div><div class="app-label">中羽</div></div>
+            <div class="app-wrapper ent" onclick="go('Google', 'https://google.com')"><div class="app-icon">🔍</div><div class="app-label">G搜</div></div>
+            <div class="app-wrapper ent" onclick="go('99閱讀網', 'https://99csw.com')"><div class="app-icon">📜</div><div class="app-label">99讀</div></div>
+            <div class="app-wrapper ent" onclick="go('Gemini', 'https://google.com')"><div class="app-icon">✨</div><div class="app-label">Gemini</div></div>
+            <div class="app-wrapper ent" onclick="go('CrazyGames', 'https://crazygames.com')"><div class="app-icon">🎮</div><div class="app-label">遊戲</div></div>
+            <div class="app-wrapper ent" onclick="go('抖音', 'https://douyin.com')"><div class="app-icon" style="background:#000;color:#fff">🎵</div><div class="app-label">抖音</div></div>
+        </div>
+
+        <div id="dock">
+            <div class="app-wrapper" onclick="go('百度', 'https://baidu.com')"><div class="app-icon">🐾</div><div class="app-label" style="color:#222; text-shadow:none;">百度</div></div>
+            <div class="app-wrapper" onclick="go('Bilibili', 'https://bilibili.com')"><div class="app-icon">📺</div><div class="app-label" style="color:#222; text-shadow:none;">B站</div></div>
+            <div class="app-wrapper" onclick="go('維基百科', 'https://wikipedia.org')"><div class="app-icon">📖</div><div class="app-label" style="color:#222; text-shadow:none;">維基</div></div>
+            <div class="app-wrapper" onclick="panic()"><div class="app-icon" style="background:#d93025;color:#fff">✕</div><div class="app-label" style="color:#222; text-shadow:none;">退出</div></div>
+        </div>
+    </div>
+
+    <!-- 內嵌視窗 (仿截圖 UI) -->
+    <div id="browser-ui">
+        <div id="top-bar">
+            <div style="display:flex;">
+                <div class="tab-item" onclick="closeGo()">⚙️ Pages <span style="margin-left:8px; color:#999;">✕</span></div>
+                <div class="tab-item" id="active-tab-name" style="background:#f5f5f5; border-bottom:none;">載入中...</div>
+            </div>
+            <div style="display:flex; color:#2e7d32; gap:15px; font-size:10px;">
+                <span>[S] 《海上的日出》(課後答案).PDF</span>
+                <span>[S] 《風雪中的北平》(課後答案).PDF</span>
+            </div>
+        </div>
+        <div id="exit-pill" onclick="closeGo()">✕ 關閉視窗</div>
+        <iframe id="viewport" src="about:blank"></iframe>
+    </div>
+
+    <script>
+        let input = "";
+        const originalTitle = document.title;
+        
+        // 三萬字填充
+        const content = document.getElementById('long-article');
+        const text = "大理國鎮南王世子段譽，拒絕習武、沉迷經論。其身份轉換發生在無量山，這一具有「臨界點」意義的地理空間。龔光傑之劍招在段譽視角下呈現出病態的僵化，這實際上是作者對傳統僵化體制的符號化諷刺。";
+        for(let i=0; i&lt;150; i++) { content.innerHTML += "<br><b style='font-size:20px;'>數位人文分析第 "+i+" 卷</b><br>" + text.repeat(5); }
+
+        function showCalc() { document.getElementById('calc-lock').style.display = 'block'; }
+        function calcIn(n) { input += n; document.getElementById('calc-display').innerText = input; }
+        function calcCl() { input = ""; document.getElementById('calc-display').innerText = "0"; }
+        function verify() { if (input === "123") launch(true); else if (input === "456") launch(false); else calcCl(); }
+        
+        function launch(isReal) {
+            document.getElementById('calc-lock').style.display = 'none';
+            const base = document.getElementById('secret-base'); base.style.display = 'block';
+            if (isReal) { base.className = "base-real"; document.getElementById('app-grid').style.display = 'grid'; } 
+            else { base.className = "base-fake"; document.getElementById('app-grid').style.display = 'none'; }
+        }
+
+        // 統一採用「內嵌」模式，並加入「關閉視窗」UI
+        function go(name, url) {
+            document.getElementById('browser-ui').style.display = 'block';
+            document.getElementById('active-tab-name').innerText = name;
+            document.title = name;
+            document.getElementById('viewport').src = url;
+        }
+
+        function closeGo() {
+            document.getElementById('browser-ui').style.display = 'none';
+            document.getElementById('viewport').src = "about:blank";
+            document.title = "Home";
+        }
+
+        function panic() {
+            document.getElementById('secret-base').style.display = 'none';
+            closeGo(); input = ""; calcCl(); document.title = originalTitle;
+        }
+    </script>
+</body>
+</html>
